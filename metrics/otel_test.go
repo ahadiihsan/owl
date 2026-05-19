@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 	"go.opentelemetry.io/otel/metric/noop"
 )
 

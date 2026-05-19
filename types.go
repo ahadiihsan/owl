@@ -1,9 +1,10 @@
 package owl
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
+
+	"github.com/ahadiihsan/owl/obs"
 )
 
 // Code represents the canonical error code taxonomy.
@@ -144,38 +145,20 @@ func (e *Error) MarshalJSON() ([]byte, error) {
 	})
 }
 
-// Logger interface
-type Logger interface {
-	Debug(ctx context.Context, msg string, args ...any)
-	Info(ctx context.Context, msg string, args ...any)
-	Warn(ctx context.Context, msg string, args ...any)
-	Error(ctx context.Context, msg string, err error, args ...any)
-}
-
-// Monitor interface
-type Monitor interface {
-	Counter(name string, opts ...MetricOption) Counter
-	Histogram(name string, opts ...MetricOption) Histogram
-}
-
-type MetricOption func(any)
-
-// Attribute represents a metric tag/label
-type Attribute struct {
-	Key   string
-	Value string
-}
+// Observability contract types are owned by the obs subpackage so other
+// libraries (cardinal, etc.) can depend on the contract without pulling in
+// owl's implementation modules. Aliases here preserve the existing
+// owl.Logger / owl.Monitor / owl.Attribute API surface.
+type (
+	Logger       = obs.Logger
+	Monitor      = obs.Monitor
+	Counter      = obs.Counter
+	Histogram    = obs.Histogram
+	Attribute    = obs.Attribute
+	MetricOption = obs.MetricOption
+)
 
 // Attr creates a new Attribute.
 func Attr(k, v string) Attribute {
-	return Attribute{Key: k, Value: v}
-}
-
-type Counter interface {
-	Inc(ctx context.Context, attrs ...Attribute)
-	Add(ctx context.Context, delta float64, attrs ...Attribute)
-}
-
-type Histogram interface {
-	Record(ctx context.Context, value float64, attrs ...Attribute)
+	return obs.Attr(k, v)
 }

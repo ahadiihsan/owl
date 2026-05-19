@@ -14,7 +14,7 @@ import (
 var tracerName atomic.Value
 
 func init() {
-	tracerName.Store("github.com/myuser/owl")
+	tracerName.Store("github.com/ahadiihsan/owl")
 }
 
 // SetTracerName sets the name of the tracer used by owl.Start.

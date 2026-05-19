@@ -19,7 +19,7 @@
 ## 📦 Installation
 
 ```bash
-go get github.com/myuser/owl
+go get github.com/ahadiihsan/owl
 ```
 
 ## 🛠 Usage Guide
@@ -32,7 +32,7 @@ Stop returning simple strings. Use `owl.Problem` to return semantic errors with 
 package main
 
 import (
-    "github.com/myuser/owl"
+    "github.com/ahadiihsan/owl"
 )
 
 func GetUser(id string) error {
@@ -64,7 +64,7 @@ func GetUser(id string) error {
 Use the standard `owl.Logger` interface. The default implementation uses `log/slog`.
 
 ```go
-import "github.com/myuser/owl/logs"
+import "github.com/ahadiihsan/owl/logs"
 
 func main() {
     logger := logs.NewSlogAdapter(nil) // Defaults to JSON handler on stdout
@@ -80,7 +80,7 @@ func main() {
 
 ```go
 import (
-    "github.com/myuser/owl/metrics"
+    "github.com/ahadiihsan/owl/metrics"
     "go.opentelemetry.io/otel"
 )
 
@@ -98,7 +98,7 @@ counter.Inc(ctx, owl.Attr("type", "api"))
 Wrap your handlers to automatically log requests, record metrics, and handle errors.
 
 ```go
-import "github.com/myuser/owl/middleware"
+import "github.com/ahadiihsan/owl/middleware"
 
 factory := middleware.NewHTTPFactory(logger, monitor)
 
@@ -153,7 +153,7 @@ func MyFunc(ctx context.Context) error {
 Standardized JSON health check handler.
 
 ```go
-import "github.com/myuser/owl/health"
+import "github.com/ahadiihsan/owl/health"
 
 func main() {
     checks := map[string]health.Checker{
@@ -170,7 +170,7 @@ func main() {
 Easily test your code's observability side-effects without mocking OTel providers.
 
 ```go
-import "github.com/myuser/owl/owltest"
+import "github.com/ahadiihsan/owl/owltest"
 
 func TestMyLog logic(t *testing.T) {
     logger := owltest.NewLogger()

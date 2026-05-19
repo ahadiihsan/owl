@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 )
 
 // TestMonitor is a mock monitor that captures metrics in memory.

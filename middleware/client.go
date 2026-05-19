@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/propagation"
 	"google.golang.org/grpc"

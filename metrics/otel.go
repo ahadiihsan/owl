@@ -3,7 +3,7 @@ package metrics
 import (
 	"context"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 )

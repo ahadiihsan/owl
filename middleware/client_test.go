@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )

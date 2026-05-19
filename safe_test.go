@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 )
 
 func TestGo_ContextCancelled(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 	"go.opentelemetry.io/otel"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 )
 
 func TestBaggage(t *testing.T) {
