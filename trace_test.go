@@ -4,11 +4,11 @@ import (
 	"context"
 	"testing"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 )
 
 func TestSetTracerName(t *testing.T) {
-	// Default name is "github.com/myuser/owl" (from init)
+	// Default name is "github.com/ahadiihsan/owl" (from init)
 	// We can't easily check the internal tracer name via public API without reflection or a mock provider.
 	// But we can verify setting it doesn't panic.
 

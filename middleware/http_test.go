@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/myuser/owl"
+	"github.com/ahadiihsan/owl"
 )
 
 func TestHTTPFactory_Wrap(t *testing.T) {
