@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"runtime/debug"
 	"strconv"
 	"time"
 
@@ -36,14 +37,17 @@ func (rw *responseWriter) Flush() {
 // ErrorEncoder defines how errors are written to the response.
 type ErrorEncoder func(w http.ResponseWriter, r *http.Request, err error)
 
-// HTTPFactory allows injecting dependencies (Logger, Monitor) into the middleware.
+// HTTPFactory allows injecting dependencies (Logger, Monitor, Reporter) into
+// the middleware.
 type HTTPFactory struct {
 	logger       owl.Logger
 	monitor      owl.Monitor
+	reporter     owl.Reporter
 	errorEncoder ErrorEncoder
 }
 
-// NewHTTPFactory creates a factory for middlewares.
+// NewHTTPFactory creates a factory for middlewares. The reporter defaults to
+// the global one set via owl.SetReporter; override with WithReporter.
 func NewHTTPFactory(l owl.Logger, m owl.Monitor, opts ...func(*HTTPFactory)) *HTTPFactory {
 	if l == nil {
 		l = owl.NoOpLogger{}
@@ -68,6 +72,21 @@ func WithErrorEncoder(enc ErrorEncoder) func(*HTTPFactory) {
 	return func(f *HTTPFactory) {
 		f.errorEncoder = enc
 	}
+}
+
+// WithHTTPReporter overrides the global owl.Reporter for this factory.
+func WithHTTPReporter(r owl.Reporter) func(*HTTPFactory) {
+	return func(f *HTTPFactory) {
+		f.reporter = r
+	}
+}
+
+// reporterOrGlobal resolves the reporter to use, falling back to the global.
+func (f *HTTPFactory) reporterOrGlobal() owl.Reporter {
+	if f.reporter != nil {
+		return f.reporter
+	}
+	return owl.GetReporter()
 }
 
 // defaultErrorEncoder writes JSON responses.
@@ -109,8 +128,15 @@ func (f *HTTPFactory) Wrap(h HTTPHandler) http.Handler {
 		// 2. Panic Recovery
 		defer func() {
 			if rec := recover(); rec != nil {
+				stack := debug.Stack()
 				duration := time.Since(start).Seconds()
 				f.logger.Error(ctx, "panic recovered", nil, "panic", rec)
+
+				// Forward to error reporter (Sentry/Rollbar/etc.)
+				func() {
+					defer func() { recover() }()
+					f.reporterOrGlobal().ReportPanic(ctx, rec, stack)
+				}()
 
 				// Metrics
 				reqCount.Inc(ctx, owl.Attr("status", "500"), owl.Attr("panic", "true"))
@@ -159,6 +185,14 @@ func (f *HTTPFactory) Wrap(h HTTPHandler) http.Handler {
 					"path", r.URL.Path,
 				)
 			}
+
+			// Forward to error reporter. owl forwards every error; consumers
+			// who only want a subset (e.g. 5xx) should filter inside their
+			// Reporter implementation.
+			func() {
+				defer func() { recover() }()
+				f.reporterOrGlobal().ReportError(ctx, err)
+			}()
 
 			// Write Response for Client using Encoder
 			f.errorEncoder(w, r, err)

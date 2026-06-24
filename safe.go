@@ -45,6 +45,12 @@ func Go(ctx context.Context, fn func(ctx context.Context)) {
 				// Metric
 				GetMonitor().Counter("goroutine_panic_total").Inc(ctx)
 
+				// Reporter (Sentry/Rollbar/etc.) — safe-guarded like the logger.
+				func() {
+					defer func() { recover() }()
+					GetReporter().ReportPanic(ctx, r, []byte(stack))
+				}()
+
 				// User handler
 				if panicHandler != nil {
 					panicHandler(ctx, r)

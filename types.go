@@ -150,12 +150,14 @@ func (e *Error) MarshalJSON() ([]byte, error) {
 // owl's implementation modules. Aliases here preserve the existing
 // owl.Logger / owl.Monitor / owl.Attribute API surface.
 type (
-	Logger       = obs.Logger
-	Monitor      = obs.Monitor
-	Counter      = obs.Counter
-	Histogram    = obs.Histogram
-	Attribute    = obs.Attribute
-	MetricOption = obs.MetricOption
+	Logger             = obs.Logger
+	Monitor            = obs.Monitor
+	Counter            = obs.Counter
+	Histogram          = obs.Histogram
+	Attribute          = obs.Attribute
+	MetricOption       = obs.MetricOption
+	Reporter           = obs.Reporter
+	BreadcrumbReporter = obs.BreadcrumbReporter
 )
 
 // Attr creates a new Attribute.

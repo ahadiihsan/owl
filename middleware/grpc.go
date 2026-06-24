@@ -13,19 +13,40 @@ import (
 
 // GRPCFactory allows injecting dependencies.
 type GRPCFactory struct {
-	logger  owl.Logger
-	monitor owl.Monitor
+	logger   owl.Logger
+	monitor  owl.Monitor
+	reporter owl.Reporter
 }
 
-// NewGRPCFactory creates a new factory.
-func NewGRPCFactory(l owl.Logger, m owl.Monitor) *GRPCFactory {
+// NewGRPCFactory creates a new factory. The reporter defaults to the global
+// one set via owl.SetReporter; override with WithGRPCReporter.
+func NewGRPCFactory(l owl.Logger, m owl.Monitor, opts ...func(*GRPCFactory)) *GRPCFactory {
 	if l == nil {
 		l = owl.NoOpLogger{}
 	}
 	if m == nil {
 		m = owl.NoOpMonitor{}
 	}
-	return &GRPCFactory{logger: l, monitor: m}
+	f := &GRPCFactory{logger: l, monitor: m}
+	for _, opt := range opts {
+		opt(f)
+	}
+	return f
+}
+
+// WithGRPCReporter overrides the global owl.Reporter for this factory.
+func WithGRPCReporter(r owl.Reporter) func(*GRPCFactory) {
+	return func(f *GRPCFactory) {
+		f.reporter = r
+	}
+}
+
+// reporterOrGlobal resolves the reporter to use, falling back to the global.
+func (f *GRPCFactory) reporterOrGlobal() owl.Reporter {
+	if f.reporter != nil {
+		return f.reporter
+	}
+	return owl.GetReporter()
 }
 
 // UnaryServerInterceptor returns a new interceptor.
@@ -93,6 +114,12 @@ func (f *GRPCFactory) UnaryServerInterceptor() grpc.UnaryServerInterceptor {
 					"method", info.FullMethod,
 				)
 			}
+
+			// Forward to error reporter.
+			func() {
+				defer func() { recover() }()
+				f.reporterOrGlobal().ReportError(ctx, err)
+			}()
 
 			// Return the converted status error (which contains SafeMsg)
 			return nil, gst.Err()

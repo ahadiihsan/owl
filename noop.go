@@ -9,4 +9,5 @@ type (
 	NoOpMonitor   = obs.NoOpMonitor
 	NoOpCounter   = obs.NoOpCounter
 	NoOpHistogram = obs.NoOpHistogram
+	NoOpReporter  = obs.NoOpReporter
 )
