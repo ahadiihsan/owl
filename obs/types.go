@@ -17,6 +17,22 @@ type Logger interface {
 	Error(ctx context.Context, msg string, err error, args ...any)
 }
 
+// Reporter is the contract for forwarding errors and panics to an external
+// error-tracking service (Sentry, Rollbar, Bugsnag, Honeybadger, etc.).
+// Implementations live outside owl's core to keep it vendor-neutral.
+type Reporter interface {
+	ReportError(ctx context.Context, err error)
+	ReportPanic(ctx context.Context, recovered any, stack []byte)
+}
+
+// BreadcrumbReporter is an optional extension of Reporter. When a registered
+// reporter implements this interface, owl's slog adapter will forward log
+// lines as breadcrumbs so they appear alongside captured error events.
+type BreadcrumbReporter interface {
+	Reporter
+	Breadcrumb(ctx context.Context, level, msg string, args ...any)
+}
+
 // Attribute is a single key/value label attached to a metric sample.
 type Attribute struct {
 	Key   string

@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/ahadiihsan/owl"
 	"go.opentelemetry.io/otel/baggage"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -14,8 +15,9 @@ type Sanitizer func(key string, value any) any
 
 // SlogAdapter implements owl.Logger using log/slog.
 type SlogAdapter struct {
-	logger    *slog.Logger
-	sanitizer Sanitizer
+	logger           *slog.Logger
+	sanitizer        Sanitizer
+	reporterMinLevel slog.Level
 }
 
 // NewSlogAdapter creates a new logger adapter.
@@ -34,6 +36,17 @@ func NewSlogAdapter(l *slog.Logger, opts ...func(*SlogAdapter)) *SlogAdapter {
 func WithSanitizer(fn Sanitizer) func(*SlogAdapter) {
 	return func(s *SlogAdapter) {
 		s.sanitizer = fn
+	}
+}
+
+// WithReporterMinLevel sets the minimum level at which log lines are forwarded
+// to the global owl.Reporter as breadcrumbs. The reporter must implement
+// owl.BreadcrumbReporter; otherwise this setting has no effect.
+// Default is slog.LevelInfo — Debug lines are not forwarded unless this is
+// lowered explicitly.
+func WithReporterMinLevel(l slog.Level) func(*SlogAdapter) {
+	return func(s *SlogAdapter) {
+		s.reporterMinLevel = l
 	}
 }
 
@@ -77,6 +90,16 @@ func (s *SlogAdapter) log(ctx context.Context, level slog.Level, msg string, arg
 	}
 
 	logger.Log(ctx, level, msg, args...)
+
+	// Fan out to the reporter as a breadcrumb if it opts in.
+	if level >= s.reporterMinLevel {
+		if br, ok := owl.GetReporter().(owl.BreadcrumbReporter); ok {
+			func() {
+				defer func() { recover() }()
+				br.Breadcrumb(ctx, level.String(), msg, args...)
+			}()
+		}
+	}
 }
 
 func (s *SlogAdapter) Debug(ctx context.Context, msg string, args ...any) {

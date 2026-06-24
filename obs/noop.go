@@ -24,3 +24,9 @@ func (NoOpCounter) Add(context.Context, float64, ...Attribute) {}
 type NoOpHistogram struct{}
 
 func (NoOpHistogram) Record(context.Context, float64, ...Attribute) {}
+
+// NoOpReporter discards every error and panic report.
+type NoOpReporter struct{}
+
+func (NoOpReporter) ReportError(context.Context, error)        {}
+func (NoOpReporter) ReportPanic(context.Context, any, []byte)  {}
